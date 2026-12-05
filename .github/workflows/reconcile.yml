@@ -21,3 +21,12 @@ jobs:
           code=$(curl -s -o /tmp/out -w "%{http_code}" --max-time 90 -X POST "https://itservices-rajat-agarwal.pages.dev/api/pay/reconcile?days=3" -H "x-reconcile-key: $RECONCILE_KEY")
           echo "status $code"; head -c 300 /tmp/out; echo
           test "$code" = "200"
+      - name: Send Moneypenny credit payments (go-live step 9, 5 Dec 2026)
+        # Tells Moneypenny about captured credit payments it has not been told about yet. 503 "credit_push_dead" means a customer paid and
+        # the credits did not arrive: the run fails so the owner gets GitHub's failure notice.
+        env:
+          RECONCILE_KEY: ${{ secrets.RECONCILE_KEY }}
+        run: |
+          code=$(curl -s -o /tmp/out2 -w "%{http_code}" --max-time 90 -X POST "https://itservices-rajat-agarwal.pages.dev/api/pay/credit-outbox-run" -H "x-reconcile-key: $RECONCILE_KEY")
+          echo "status $code"; head -c 300 /tmp/out2; echo
+          test "$code" = "200"

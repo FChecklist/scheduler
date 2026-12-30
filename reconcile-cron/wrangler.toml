@@ -1,0 +1,10 @@
+name = "reconcile-cron"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+crons = ["11,41 * * * *"]
+
+[observability]
+enabled = true
